@@ -1,0 +1,42 @@
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px 72px;
+}
+
+.nav {
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 6px 0;
+}
+
+.tag {
+  background: rgba(196, 22, 28, 0.2);
+  color: #f6d5d6;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.title {
+  font-size: 34px;
+  margin: 8px 0 8px 0;
+}
+
+.author {
+  margin: 0 0 20px 0;
+  color: #d5dbea;
+}
+
+.body {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 12px;
+  line-height: 1.7;
+  color: #dfe4f0;
+}
