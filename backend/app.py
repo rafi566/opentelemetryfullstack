@@ -1,4 +1,5 @@
 import os
+import sys
 from datetime import datetime
 
 from flask import Flask, jsonify, request
@@ -25,7 +26,26 @@ db = SQLAlchemy(app)
 migrate = Migrate(app, db)
 
 
+_tracing_configured = False
+
+
+def _should_skip_tracing() -> bool:
+    if os.getenv("OTEL_SDK_DISABLED", "").lower() in {"1", "true", "yes"}:
+        return True
+
+    argv = sys.argv
+    if argv and os.path.basename(argv[0]).endswith("flask"):
+        if len(argv) < 2 or argv[1] != "run":
+            return True
+
+    return False
+
+
 def configure_tracing():
+    global _tracing_configured
+    if _tracing_configured or _should_skip_tracing():
+        return
+
     service_name = os.getenv("OTEL_SERVICE_NAME", "backend")
     resource = Resource.create({"service.name": service_name})
 
@@ -36,8 +56,11 @@ def configure_tracing():
     trace.set_tracer_provider(tracer_provider)
 
     FlaskInstrumentor().instrument_app(app)
-    SQLAlchemyInstrumentor().instrument(engine=db.engine)
+    with app.app_context():
+        SQLAlchemyInstrumentor().instrument(engine=db.engine)
     RequestsInstrumentor().instrument()
+
+    _tracing_configured = True
 
 
 class Author(db.Model):
